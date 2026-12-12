@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Advanced Soundboard</title>
+
+<style>
+/* CSS Variables for seamless theme switching */
+:root {
+    --bg-color: #0f172a;
+    --text-color: #f8fafc;
+    --title-gradient: linear-gradient(to right, #38bdf8, #818cf8);
+    --panel-bg: rgba(30, 41, 59, 0.8);
+    --panel-border: rgba(255, 255, 255, 0.05);
+    
+    /* Button styles (Dark Mode) */
+    --btn-bg: rgba(30, 41, 59, 0.7);
+    --btn-bg-hover: #1e293b;
+    --btn-border: rgba(255, 255, 255, 0.1);
+    --btn-border-hover: #38bdf8;
+    --btn-text: #e2e8f0;
+    --btn-shadow-hover: 0 10px 15px -3px rgba(56, 189, 248, 0.2);
+    --btn-playing-bg: rgba(49, 46, 129, 0.4);
+    --btn-playing-border: #818cf8;
+    --progress-bg: linear-gradient(to right, #38bdf8, #818cf8);
+    --ripple-bg: rgba(255, 255, 255, 0.25);
+    
+    /* Slider styles */
+    --slider-track: #475569;
+    --slider-thumb: #38bdf8;
+    --slider-thumb-hover: #7dd3fc;
+}
+
+[data-theme="light"] {
+    --bg-color: #f0f0f0;
+    --text-color: #333333;
+    --title-gradient: linear-gradient(to right, #2e7d32, #4caf50);
+    --panel-bg: rgba(255, 255, 255, 0.9);
+    --panel-border: rgba(0, 0, 0, 0.1);
+    
+    /* Button styles (Light Mode - Inspired by original) */
+    --btn-bg: #4CAF50;
+    --btn-bg-hover: #45a049;
+    --btn-border: transparent;
+    --btn-border-hover: #388e3c;
+    --btn-text: white;
+    --btn-shadow-hover: 0 10px 15px -3px rgba(76, 175, 80, 0.3);
+    --btn-playing-bg: #2e7d32;
+    --btn-playing-border: #1b5e20;
+    --progress-bg: white;
+    --ripple-bg: rgba(255, 255, 255, 0.6);
+    
+    /* Slider styles */
+    --slider-track: #cccccc;
+    --slider-thumb: #4CAF50;
+    --slider-thumb-hover: #45a049;
+}
+
+/* Reset and Base Styles */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 40px 20px;
+    transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* Header & Theme Switcher Layout */
+.header-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 30px;
+    width: 100%;
+    max-width: 1000px;
+}
+
+h1 {
+    font-size: 2.5rem;
+    font-weight: 700;
+    background: var(--title-gradient);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+}
+
+/* Theme Toggle Button */
+.theme-toggle-btn {
+    background: var(--panel-bg);
+    border: 1px solid var(--panel-border);
+    color: var(--text-color);
+    padding: 8px 16px;
+    border-radius: 20px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.9rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    transition: all 0.2s ease;
+}
+
+.theme-toggle-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 8px -1px rgba(0, 0, 0, 0.15);
+}
+
+/* Soundboard Grid Container */
+.soundboard-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 16px;
+    width: 100%;
+    max-width: 1000px;
+    margin-bottom: 40px;
+}
+
+/* Sound Buttons */
+.sound-btn {
+    position: relative;
+    font-size: 1rem;
+    font-weight: 600;
+    padding: 24px 16px;
+    border: 1px solid var(--btn-border);
+    border-radius: 12px;
+    cursor: pointer;
+    background: var(--btn-bg);
+    color: var(--btn-text);
+    overflow: hidden;
+    transition: background-color 0.2s, border-color 0.2s, transform 0.2s, box-shadow 0.2s;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 80px;
+}
+
+.sound-btn:hover {
+    background-color: var(--btn-bg-hover);
+    border-color: var(--btn-border-hover);
+    transform: translateY(-2px);
+    box-shadow: var(--btn-shadow-hover);
+}
+
+.sound-btn:active {
+    transform: translateY(1px);
+}
+
+/* Audio active states */
+.sound-btn.playing {
+    border-color: var(--btn-playing-border);
+    background: var(--btn-playing-bg);
+}
+
+/* Smooth Progress Bar */
+.progress {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    height: 4px;
+    width: 0%;
+    background: var(--progress-bg);
+    transition: width 0.05s linear;
+}
+
+/* Advanced Mouse-Centric Ripple Effect */
+.ripple-effect {
+    position: absolute;
+    border-radius: 50%;
+    background: var(--ripple-bg);
+    transform: scale(0);
+    animation: ripple 0.5s ease-out;
+    pointer-events: none;
+}
+
+@keyframes ripple {
+    to {
+        transform: scale(4);
+        opacity: 0;
+    }
+}
+
+/* Master Controls Dashboard */
+.controls-panel {
+    background: var(--panel-bg);
+    border: 1px solid var(--panel-border);
+    padding: 20px 40px;
+    border-radius: 16px;
+    backdrop-filter: blur(8px);
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.15);
+    width: 100%;
+    max-width: 450px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    transition: background-color 0.3s, border-color 0.3s;
+}
+
+.volume-header {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.95rem;
+    color: var(--text-color);
+    opacity: 0.8;
+    font-weight: 500;
+}
+
+#volumePercent {
+    color: var(--slider-thumb);
+    font-weight: 700;
+}
+
+/* Custom Modern Range Slider */
+input[type="range"] {
+    -webkit-appearance: none;
+    width: 100%;
+    height: 6px;
+    background: var(--slider-track);
+    border-radius: 8px;
+    outline: none;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--slider-thumb);
+    cursor: pointer;
+    transition: transform 0.1s, background 0.1s;
+}
+
+input[type="range"]::-webkit-slider-thumb:hover {
+    transform: scale(1.2);
+    background: var(--slider-thumb-hover);
+}
+</style>
+</head>
+
+<body>
+
+<div class="header-container">
+    <h1>Will's Soundboard</h1>
+    <button class="theme-toggle-btn" id="themeToggleBtn">
+        🌙 Dark Mode
+    </button>
+</div>
+
+<div class="soundboard-container">
+    <button class="sound-btn">Dun Dun Duun<div class="progress"></div></button>
+    <button class="sound-btn">Among us reveal<div class="progress"></div></button>
+    <button class="sound-btn">Bruh<div class="progress"></div></button>
+    <button class="sound-btn">Woah<div class="progress"></div></button>
+    <button class="sound-btn">Fail<div class="progress"></div></button>
+    <button class="sound-btn">Bong<div class="progress"></div></button>
+    <button class="sound-btn">Get out<div class="progress"></div></button>
+    <button class="sound-btn">Sad<div class="progress"></div></button>
+    <button class="sound-btn">Cut me off<div class="progress"></div></button>
+    <button class="sound-btn">Yaaaay!<div class="progress"></div></button>
+    <button class="sound-btn">6 7<div class="progress"></div></button>
+    <button class="sound-btn">Huh?<div class="progress"></div></button>
+    <button class="sound-btn">Noice<div class="progress"></div></button>
+    <button class="sound-btn">Brother Eew<div class="progress"></div></button>
+    <button class="sound-btn">Wump Wump<div class="progress"></div></button>
+</div>
+
+<audio id="sound1" src="MemeSounds/dun-dun-dun-sound-effect-brass_8nFBccR.mp3"></audio>
+<audio id="sound2" src="MemeSounds/among-us-role-reveal-sound.mp3"></audio>
+<audio id="sound3" src="MemeSounds/Bruh_sound_effect.mp3"></audio>
+<audio id="sound4" src="MemeSounds/anime-wow-sound-effect.mp3"></audio>
+<audio id="sound5" src="MemeSounds/spongebob-fail.mp3"></audio>
+<audio id="sound6" src="MemeSounds/taco-bell-bong-sfx.mp3"></audio>
+<audio id="sound7" src="MemeSounds/tuco-get-out.mp3"></audio>
+<audio id="sound8" src="MemeSounds/tf_nemesis.mp3"></audio>
+<audio id="sound9" src="MemeSounds/galaxy-meme-_AudioTrimmer_com_.mp3"></audio>
+<audio id="sound10" src="MemeSounds/kids-saying-yay-sound-effect_3.mp3"></audio>
+<audio id="sound11" src="MemeSounds/67_SQlv2Xv.mp3"></audio>
+<audio id="sound12" src="MemeSounds/hoh-sound.mp3"></audio>
+<audio id="sound13" src="MemeSounds/click-nice.mp3"></audio>
+<audio id="sound14" src="MemeSounds/brother-ewwwwwww.mp3"></audio>
+<audio id="sound15" src="MemeSounds/downer_noise.mp3"></audio>
+
+<div class="controls-panel">
+    <div class="volume-header">
+        <label for="volume">Master Volume</label>
+        <span id="volumePercent">100%</span>
+    </div>
+    <input type="range" id="volume" min="0" max="1" step="0.01" value="1">
+</div>
+
+<script src="popup.js"></script>
+
+</body>
+</html>
