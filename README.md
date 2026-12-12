@@ -1,1 +1,2 @@
-This is my soundboard that has all clean sounds. Pretty much a clean replacement of myinstants. Here is the link where you can just use it: https://willzcoolz.github.io/Basic-HTML-Soundboard/
+This is my soundboard that has all clean sounds. Pretty much a clean replacement of myinstants. Here is the link where you can just use it: https://willzcoolz.github.io/Basic-HTML-Soundboard/ ---> New link with better UI: https://willzcoolzprojectz.pages.dev/HTML/HTML/Soundboard/
+Added a new browser extension. Download "Soundboard" file for Chrome or Bing and drop it into the extensions. It has upgraded UI and stuff. Yeah.
